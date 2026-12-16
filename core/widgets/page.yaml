@@ -1,0 +1,44 @@
+# page: one screen. Widgets attach to it with `page: <id>`, in the order
+# they are listed in the device file. Lovelace: view.
+#
+# vars:
+#   id      page id, also the option in the HA select "Seite"
+#   title   heading at the top, empty = none
+
+defaults:
+  title: ""
+
+lvgl:
+  pages:
+    - id: ${id}
+      styles: page_style
+      scrollbar_mode: "OFF"
+      layout:
+        type: flex
+        flex_flow: ROW_WRAP
+        flex_align_main: START
+        flex_align_cross: START
+        flex_align_track: START
+      on_load:
+        - select.set: { id: page_select, option: "${id}" }
+        - event.trigger: { id: panel_event, event_type: page }
+      widgets:
+        - label:
+            id: ${id}_title
+            text: "${title}"
+            styles: text_title
+            width: 100%
+            hidden: ${ title == "" }
+
+select:
+  - id: !extend page_select
+    options: ["${id}"]
+    on_value:
+      - if:
+          condition:
+            and:
+              - lambda: 'return x == "${id}";'
+              - not:
+                  lvgl.page.is_showing: ${id}
+          then:
+            - lvgl.page.show: ${id}

@@ -1,0 +1,19 @@
+# sbaerlocher CI: dark red #9c0001 as accent, Space Grotesk.
+# Use instead of core/theme.yaml: same styles, other tokens.
+
+packages:
+  base: !include ../core/theme.yaml
+
+substitutions:
+  color_bg: "0x141010"
+  color_card: "0x221B1B"
+  color_text: "0xF3EEEE"
+  color_muted: "0x9A8F8F"
+  color_accent: "0x9C0001"
+  color_bg_light: "0xF6F2F1"
+  color_card_light: "0xFFFFFF"
+  color_text_light: "0x1A1414"
+  color_muted_light: "0x6B5F5F"
+  radius: "10"
+  font_file_text: ../core/fonts/SpaceGrotesk-Regular.ttf
+  font_file_title: ../core/fonts/SpaceGrotesk-Medium.ttf

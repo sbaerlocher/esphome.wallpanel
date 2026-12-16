@@ -1,0 +1,82 @@
+# media: title, play/pause, next, volume, all live. Lovelace: media-control.
+#
+# vars:
+#   id, page        widget id, page it sits on
+#   entity          media_player.*
+#   width           share of the row, default 100%
+
+defaults:
+  width: 100%
+
+lvgl:
+  pages:
+    - id: !extend ${page}
+      widgets:
+        - obj:
+            id: ${id}
+            styles: card
+            width: ${width}
+            height: SIZE_CONTENT
+            layout: { type: flex, flex_flow: ROW_WRAP, flex_align_cross: CENTER, pad_row: "${gap}", pad_column: "${gap}" }
+            widgets:
+              - label:
+                  id: ${id}_title
+                  text: "–"
+                  styles: text_value
+                  width: 100%
+                  long_mode: DOT
+              - button:
+                  id: ${id}_play
+                  styles: card
+                  widgets: [label: { id: "${id}_play_icon", text: "${mdi_play}", styles: text_icon }]
+                  on_click:
+                    - homeassistant.action: { action: media_player.media_play_pause, data: { entity_id: "${entity}" } }
+              - button:
+                  styles: card
+                  widgets: [label: { text: "${mdi_skip_next}", styles: text_icon }]
+                  on_click:
+                    - homeassistant.action: { action: media_player.media_next_track, data: { entity_id: "${entity}" } }
+              - label: { text: "${mdi_volume_high}", styles: text_icon }
+              - slider:
+                  id: ${id}_volume
+                  flex_grow: 1
+                  min_value: 0
+                  max_value: 100
+                  on_release:
+                    - homeassistant.action:
+                        action: media_player.volume_set
+                        data:
+                          entity_id: ${entity}
+                          volume_level: !lambda return x / 100.0;
+
+text_sensor:
+  - platform: homeassistant
+    id: ${id}_media_title
+    entity_id: ${entity}
+    attribute: media_title
+    internal: true
+    on_value:
+      - lvgl.label.update: { id: "${id}_title", text: !lambda return x; }
+  - platform: homeassistant
+    id: ${id}_state
+    entity_id: ${entity}
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: 'return x == "playing";'
+          then:
+            - lvgl.label.update: { id: "${id}_play_icon", text: "${mdi_pause}" }
+          else:
+            - lvgl.label.update: { id: "${id}_play_icon", text: "${mdi_play}" }
+
+sensor:
+  - platform: homeassistant
+    id: ${id}_volume_level
+    entity_id: ${entity}
+    attribute: volume_level
+    internal: true
+    on_value:
+      - lvgl.slider.update:
+          id: ${id}_volume
+          value: !lambda 'return std::isnan(x) ? 0 : x * 100;'

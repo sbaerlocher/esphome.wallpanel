@@ -1,0 +1,38 @@
+# info: icon plus a line of text from HA, as HA formats it.
+# Lovelace: entity card. Format text in HA (template sensor), not here.
+#
+# vars:
+#   id, page        widget id, page it sits on
+#   icon            ${mdi_*} glyph
+#   entity          any entity, its state is shown as text
+#   attribute       optional attribute instead of the state
+#   style           text style, default text_value (text_title for big)
+#   width           share of the row, default 100%
+
+defaults:
+  attribute: ""
+  style: text_value
+  width: 100%
+
+lvgl:
+  pages:
+    - id: !extend ${page}
+      widgets:
+        - obj:
+            id: ${id}
+            styles: content
+            width: ${width}
+            height: SIZE_CONTENT
+            layout: { type: flex, flex_flow: ROW, flex_align_cross: CENTER, pad_column: "${gap}" }
+            widgets:
+              - label: { text: "${icon}", styles: text_icon }
+              - label: { id: "${id}_text", text: "–", styles: "${style}", flex_grow: 1, long_mode: DOT }
+
+text_sensor:
+  - platform: homeassistant
+    id: ${id}_value
+    entity_id: ${entity}
+    attribute: "${attribute}"
+    internal: true
+    on_value:
+      - lvgl.label.update: { id: "${id}_text", text: !lambda return x; }

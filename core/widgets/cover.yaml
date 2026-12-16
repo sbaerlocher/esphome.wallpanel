@@ -1,0 +1,56 @@
+# cover: open / stop / close, position live. Lovelace: tile with cover features.
+#
+# vars:
+#   id, page        widget id, page it sits on
+#   label           text
+#   entity          cover.*
+#   width           share of the row, default 100%
+
+defaults:
+  width: 100%
+
+lvgl:
+  pages:
+    - id: !extend ${page}
+      widgets:
+        - obj:
+            id: ${id}
+            styles: card
+            width: ${width}
+            height: SIZE_CONTENT
+            layout: { type: flex, flex_flow: ROW, flex_align_main: SPACE_BETWEEN, flex_align_cross: CENTER }
+            widgets:
+              - obj:
+                  styles: content
+                  flex_grow: 1
+                  height: SIZE_CONTENT
+                  layout: { type: flex, flex_flow: COLUMN }
+                  widgets:
+                    - label: { text: "${label}", styles: text_value }
+                    - label: { id: "${id}_position", text: "–", styles: text_muted }
+              - button:
+                  styles: card
+                  widgets: [label: { text: "${mdi_chevron_up}", styles: text_icon }]
+                  on_click:
+                    - homeassistant.action: { action: cover.open_cover, data: { entity_id: "${entity}" } }
+              - button:
+                  styles: card
+                  widgets: [label: { text: "${mdi_stop}", styles: text_icon }]
+                  on_click:
+                    - homeassistant.action: { action: cover.stop_cover, data: { entity_id: "${entity}" } }
+              - button:
+                  styles: card
+                  widgets: [label: { text: "${mdi_chevron_down}", styles: text_icon }]
+                  on_click:
+                    - homeassistant.action: { action: cover.close_cover, data: { entity_id: "${entity}" } }
+
+sensor:
+  - platform: homeassistant
+    id: ${id}_pos
+    entity_id: ${entity}
+    attribute: current_position
+    internal: true
+    on_value:
+      - lvgl.label.update:
+          id: ${id}_position
+          text: { format: "%.0f %%", args: [x] }

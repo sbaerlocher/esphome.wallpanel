@@ -1,0 +1,20 @@
+# Optional: OV02C10 camera on MIPI-CSI via an external component, until
+# ESPHome's mipi_csi supports this sensor. Experimental and untested here:
+# the component's README asks to leave out esp_ldo, which the display needs,
+# and it was only tested without a running DSI display.
+# Pinned to a commit so builds do not change underneath.
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/sullb/esphome-p4-csi-camera
+      ref: 461aa9b178be63b40e1bb7c1f967c971640be600
+    components: [p4_csi_camera]
+
+p4_csi_camera:
+  id: panel_camera
+  name: Kamera
+  data_lanes: 2
+  max_framerate: 2 fps
+  idle_framerate: 0.1 fps
+  jpeg_quality: 40

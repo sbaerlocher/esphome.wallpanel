@@ -1,0 +1,41 @@
+# toggle: on/off for any entity HA can toggle, state shown live.
+# Lovelace: tile / button card with toggle.
+#
+# vars:
+#   id, page        widget id, page it sits on
+#   label, icon     text and ${mdi_*} glyph
+#   entity          light, switch, fan, input_boolean ...
+#   width           share of the row, default 48%
+
+defaults:
+  width: 48%
+
+lvgl:
+  pages:
+    - id: !extend ${page}
+      widgets:
+        - button:
+            id: ${id}
+            styles: card
+            width: ${width}
+            height: SIZE_CONTENT
+            layout: { type: flex, flex_flow: COLUMN, pad_row: "4" }
+            widgets:
+              - label: { text: "${icon}", styles: text_icon }
+              - label: { text: "${label}", styles: text_value }
+            on_click:
+              - homeassistant.action:
+                  action: homeassistant.toggle
+                  data:
+                    entity_id: ${entity}
+
+binary_sensor:
+  - platform: homeassistant
+    id: ${id}_state
+    entity_id: ${entity}
+    internal: true
+    on_state:
+      - lvgl.widget.update:
+          id: ${id}
+          state:
+            checked: !lambda return x;

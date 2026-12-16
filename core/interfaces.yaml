@@ -1,0 +1,75 @@
+# Interfaces to Home Assistant. The panel shows and reports; HA decides.
+#
+#   HA -> panel   light "Hintergrundlicht"   brightness, dim, off
+#   HA -> panel   select "Seite"             show a page
+#   HA -> panel   select "Theme"             dunkel / hell
+#   HA -> panel   actions wake / sleep       screen on / off
+#   panel -> HA   event "Bedienung"          touch, page change
+#
+# Widgets call HA actions: enable "Allow the device to perform Home Assistant
+# actions" in the ESPHome integration, otherwise buttons silently do nothing.
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  actions:
+    - action: wake
+      then:
+        - light.turn_on: backlight
+    - action: sleep
+      then:
+        - light.turn_off: backlight
+
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Hintergrundlicht
+    output: backlight_output
+    # Linear: with the default gamma 2.8, 50 % is almost black on this panel.
+    gamma_correct: 1.0
+    default_transition_length: 300ms
+    # Without HA the panel still comes up lit.
+    restore_mode: ALWAYS_ON
+    on_turn_on:
+      - lvgl.resume:
+    on_turn_off:
+      - lvgl.pause:
+
+select:
+  # Each page.yaml adds its id to the options and an on_value entry.
+  - platform: template
+    id: page_select
+    name: Seite
+    optimistic: true
+    options: []
+  - platform: template
+    id: theme_select
+    name: Theme
+    optimistic: true
+    restore_value: true
+    options: [dunkel, hell]
+    on_value:
+      - if:
+          condition:
+            lambda: 'return x == "hell";'
+          then:
+            - lvgl.style.update: { id: page_style, bg_color: "${color_bg_light}", text_color: "${color_text_light}" }
+            - lvgl.style.update: { id: card, bg_color: "${color_card_light}", text_color: "${color_text_light}" }
+            - lvgl.style.update: { id: content, text_color: "${color_text_light}" }
+            - lvgl.style.update: { id: text_muted, text_color: "${color_muted_light}" }
+          else:
+            - lvgl.style.update: { id: page_style, bg_color: "${color_bg}", text_color: "${color_text}" }
+            - lvgl.style.update: { id: card, bg_color: "${color_card}", text_color: "${color_text}" }
+            - lvgl.style.update: { id: content, text_color: "${color_text}" }
+            - lvgl.style.update: { id: text_muted, text_color: "${color_muted}" }
+
+event:
+  - platform: template
+    id: panel_event
+    name: Bedienung
+    event_types: [touch, page]
+
+touchscreen:
+  - id: !extend main_touchscreen
+    on_touch:
+      - event.trigger: { id: panel_event, event_type: touch }

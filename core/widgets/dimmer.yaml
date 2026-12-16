@@ -1,0 +1,70 @@
+# dimmer: tap toggles the light, long press shows a brightness slider.
+# Off shows the slider at 0 instead of jumping to 100 %.
+# Lovelace: light card.
+#
+# vars:
+#   id, page        widget id, page it sits on
+#   label, icon     text and ${mdi_*} glyph
+#   entity          light.*
+#   width           share of the row, default 48%
+
+defaults:
+  width: 48%
+
+lvgl:
+  pages:
+    - id: !extend ${page}
+      widgets:
+        - button:
+            id: ${id}
+            styles: card
+            width: ${width}
+            height: SIZE_CONTENT
+            layout: { type: flex, flex_flow: COLUMN, pad_row: "8" }
+            widgets:
+              - label: { text: "${icon}", styles: text_icon }
+              - label: { text: "${label}", styles: text_value }
+              - slider:
+                  id: ${id}_slider
+                  hidden: true
+                  width: 100%
+                  min_value: 0
+                  max_value: 255
+                  on_release:
+                    - homeassistant.action:
+                        action: light.turn_on
+                        data:
+                          entity_id: ${entity}
+                          brightness: !lambda return int(x);
+                    - script.execute: ${id}_hide
+            on_short_click:
+              - homeassistant.action:
+                  action: homeassistant.toggle
+                  data:
+                    entity_id: ${entity}
+            on_long_press:
+              - lvgl.widget.show: ${id}_slider
+              - script.execute: ${id}_hide
+
+script:
+  - id: ${id}_hide
+    mode: restart
+    then:
+      - delay: 5s
+      - lvgl.widget.hide: ${id}_slider
+
+sensor:
+  - platform: homeassistant
+    id: ${id}_brightness
+    entity_id: ${entity}
+    attribute: brightness
+    internal: true
+    on_value:
+      # HA reports no brightness while the light is off: show 0, not 100 %.
+      - lvgl.slider.update:
+          id: ${id}_slider
+          value: !lambda 'return std::isnan(x) ? 0 : x;'
+      - lvgl.widget.update:
+          id: ${id}
+          state:
+            checked: !lambda 'return !std::isnan(x) && x > 0;'

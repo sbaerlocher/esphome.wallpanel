@@ -1,0 +1,32 @@
+# action: button without state, runs a script or scene in HA.
+# Lovelace: button card with tap_action.
+#
+# vars:
+#   id, page        widget id, page it sits on
+#   label, icon     text and ${mdi_*} glyph
+#   entity          script.* or scene.*
+#   action          HA action, default homeassistant.turn_on (scripts and scenes)
+#   width           share of the row, default 100%
+
+defaults:
+  action: homeassistant.turn_on
+  width: 100%
+
+lvgl:
+  pages:
+    - id: !extend ${page}
+      widgets:
+        - button:
+            id: ${id}
+            styles: card
+            width: ${width}
+            height: SIZE_CONTENT
+            layout: { type: flex, flex_flow: ROW, flex_align_cross: CENTER, pad_column: "${gap}" }
+            widgets:
+              - label: { text: "${icon}", styles: text_icon }
+              - label: { text: "${label}", styles: text_value, flex_grow: 1, long_mode: WRAP }
+            on_click:
+              - homeassistant.action:
+                  action: ${action}
+                  data:
+                    entity_id: ${entity}
