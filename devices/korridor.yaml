@@ -23,7 +23,7 @@ packages:
   ruhe_clock: !include { file: ../core/widgets/clock.yaml, vars: { id: ruhe_clock, page: ruhe } }
   ruhe_bus: !include
     file: ../core/widgets/info.yaml
-    vars: { id: ruhe_bus, page: ruhe, icon: "${mdi_bus}", entity: sensor.swiss_transport_bern_tiefenau_4a92, style: text_title }
+    vars: { id: ruhe_bus, page: ruhe, icon: "${mdi_bus}", entity: sensor.tiefenau_abfahrt_panel, style: text_title }
   ruhe_weather: !include
     file: ../core/widgets/tile.yaml
     vars: { id: ruhe_weather, page: ruhe, icon: "${mdi_weather_partly_cloudy}", entity: weather.forecast_home, attribute: temperature, unit: "°" }
@@ -38,7 +38,7 @@ packages:
     vars: { id: start_weather, page: start, icon: "${mdi_weather_partly_cloudy}", entity: weather.forecast_home, attribute: temperature, unit: "°" }
   start_bus: !include
     file: ../core/widgets/info.yaml
-    vars: { id: start_bus, page: start, icon: "${mdi_bus}", entity: sensor.swiss_transport_bern_tiefenau_4a92 }
+    vars: { id: start_bus, page: start, icon: "${mdi_bus}", entity: sensor.tiefenau_abfahrt_panel }
   start_lights_off: !include
     file: ../core/widgets/action.yaml
     vars: { id: start_lights_off, page: start, label: Alle Lichter aus, icon: "${mdi_lightbulb_group_off}", action: light.turn_off, entity: light.alle_raume }
