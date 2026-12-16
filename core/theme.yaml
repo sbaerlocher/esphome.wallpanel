@@ -27,8 +27,8 @@ substitutions:
   pad: "12"
   gap: "10"
   # Fonts: one family, four sizes
-  font_file_text: ../core/fonts/InterVariable.ttf
-  font_file_title: ../core/fonts/InterVariable.ttf
+  font_file_text: InterVariable.ttf
+  font_file_title: InterVariable.ttf
   font_size_small: "18"
   font_size_body: "22"
   font_size_title: "30"
@@ -39,11 +39,11 @@ substitutions:
   text_glyphset: GF_Latin_Core
 
 font:
-  - { file: "${font_file_text}", id: font_small, size: "${font_size_small}", bpp: 4, glyphsets: ["${text_glyphset}"] }
-  - { file: "${font_file_text}", id: font_body, size: "${font_size_body}", bpp: 4, glyphsets: ["${text_glyphset}"] }
-  - { file: "${font_file_title}", id: font_title, size: "${font_size_title}", bpp: 4, glyphsets: ["${text_glyphset}"] }
+  - { file: "fonts/${font_file_text}", id: font_small, size: "${font_size_small}", bpp: 4, glyphsets: ["${text_glyphset}"] }
+  - { file: "fonts/${font_file_text}", id: font_body, size: "${font_size_body}", bpp: 4, glyphsets: ["${text_glyphset}"] }
+  - { file: "fonts/${font_file_title}", id: font_title, size: "${font_size_title}", bpp: 4, glyphsets: ["${text_glyphset}"] }
   # Large size only for the clock: digits and separators keep it small.
-  - { file: "${font_file_title}", id: font_large, size: "${font_size_large}", bpp: 4, glyphs: ["0123456789:.- "] }
+  - { file: "fonts/${font_file_title}", id: font_large, size: "${font_size_large}", bpp: 4, glyphs: ["0123456789:.- "] }
 
 lvgl:
   default_font: font_body

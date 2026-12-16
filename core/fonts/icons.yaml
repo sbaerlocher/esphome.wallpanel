@@ -22,7 +22,7 @@ substitutions:
   mdi_window_shutter: "\U000F111C"
 
 font:
-  - file: ../core/fonts/materialdesignicons-webfont.ttf
+  - file: materialdesignicons-webfont.ttf
     id: icon_md
     size: ${icon_size_md}
     bpp: 4
@@ -44,7 +44,7 @@ font:
       - ${mdi_volume_high}
       - ${mdi_weather_partly_cloudy}
       - ${mdi_window_shutter}
-  - file: ../core/fonts/materialdesignicons-webfont.ttf
+  - file: materialdesignicons-webfont.ttf
     id: icon_lg
     size: ${icon_size_lg}
     bpp: 4
