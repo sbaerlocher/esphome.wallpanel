@@ -88,6 +88,22 @@ Ersetzt EspControl, einmalig per Kabel.
 esphome run devices/korridor.yaml --device korridor-panel.local
 ```
 
+## Als Remote-Package im Device Builder
+
+```yaml
+substitutions:
+  name: touch-panel
+  friendly_name: Touch Panel
+
+packages:
+  panel:
+    url: https://github.com/sbaerlocher/home-panel.git
+    ref: main
+    files: [devices/korridor.yaml]
+```
+
+Die `secrets.yaml` des Device Builders braucht `wifi_ssid`, `wifi_password` und `api_encryption_key`. Dateipfade in den Paketen (Schriften) stehen relativ zur YAML-Datei, die sie deklariert; ESPHome sucht sie dort, wenn sie nicht neben der Hauptdatei liegen.
+
 ## Neues Panel
 
 Neue Datei unter `devices/`, `board` und `theme` setzen, Seiten und Bausteine auflisten. Das Grundpaket bleibt unverändert.
