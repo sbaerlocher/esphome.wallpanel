@@ -15,5 +15,5 @@ substitutions:
   color_text_light: "0x1A1414"
   color_muted_light: "0x6B5F5F"
   radius: "10"
-  font_file_text: ../core/fonts/SpaceGrotesk-Regular.ttf
-  font_file_title: ../core/fonts/SpaceGrotesk-Medium.ttf
+  font_file_text: SpaceGrotesk-Regular.ttf
+  font_file_title: SpaceGrotesk-Medium.ttf
