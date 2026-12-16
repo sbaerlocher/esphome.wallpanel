@@ -1,0 +1,51 @@
+# Material Design Icons 7.4.47, only the glyphs listed here end up in the
+# firmware. Codepoints from materialdesignicons.css. To add an icon: add a
+# substitution and list it under both icon fonts.
+
+substitutions:
+  mdi_bed: "\U000F02E3"
+  mdi_bus: "\U000F00E7"
+  mdi_chevron_down: "\U000F0140"
+  mdi_chevron_up: "\U000F0143"
+  mdi_lightbulb: "\U000F0335"
+  mdi_lightbulb_group_off: "\U000F12CD"
+  mdi_molecule_co2: "\U000F07E4"
+  mdi_pause: "\U000F03E4"
+  mdi_play: "\U000F040A"
+  mdi_power: "\U000F0425"
+  mdi_skip_next: "\U000F04AD"
+  mdi_sofa: "\U000F04B9"
+  mdi_stop: "\U000F04DB"
+  mdi_thermometer: "\U000F050F"
+  mdi_volume_high: "\U000F057E"
+  mdi_weather_partly_cloudy: "\U000F0595"
+  mdi_window_shutter: "\U000F111C"
+
+font:
+  - file: ../core/fonts/materialdesignicons-webfont.ttf
+    id: icon_md
+    size: ${icon_size_md}
+    bpp: 4
+    glyphs: &icons
+      - ${mdi_bed}
+      - ${mdi_bus}
+      - ${mdi_chevron_down}
+      - ${mdi_chevron_up}
+      - ${mdi_lightbulb}
+      - ${mdi_lightbulb_group_off}
+      - ${mdi_molecule_co2}
+      - ${mdi_pause}
+      - ${mdi_play}
+      - ${mdi_power}
+      - ${mdi_skip_next}
+      - ${mdi_sofa}
+      - ${mdi_stop}
+      - ${mdi_thermometer}
+      - ${mdi_volume_high}
+      - ${mdi_weather_partly_cloudy}
+      - ${mdi_window_shutter}
+  - file: ../core/fonts/materialdesignicons-webfont.ttf
+    id: icon_lg
+    size: ${icon_size_lg}
+    bpp: 4
+    glyphs: *icons

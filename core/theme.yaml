@@ -1,0 +1,106 @@
+# Neutral default theme. Three layers:
+#   1. tokens       substitutions below, override per device
+#   2. styles       style_definitions + lvgl theme, built from the tokens
+#   3. widgets      core/widgets/*.yaml, reference styles only, never colours
+#
+# Alternative look: include themes/<name>.yaml instead of this file.
+# Colour values are a first draft, to be settled in the SDL preview.
+
+packages:
+  icons: !include fonts/icons.yaml
+
+substitutions:
+  # Colours, dark (default)
+  color_bg: "0x111315"
+  color_card: "0x1E2124"
+  color_text: "0xECEDEE"
+  color_muted: "0x8A9097"
+  color_accent: "0x4C9AFF"
+  color_on_accent: "0xFFFFFF"
+  # Colours, light (select "Theme" = hell)
+  color_bg_light: "0xF2F3F5"
+  color_card_light: "0xFFFFFF"
+  color_text_light: "0x16181A"
+  color_muted_light: "0x5F666D"
+  # Shape and spacing
+  radius: "16"
+  pad: "12"
+  gap: "10"
+  # Fonts: one family, four sizes
+  font_file_text: ../core/fonts/InterVariable.ttf
+  font_file_title: ../core/fonts/InterVariable.ttf
+  font_size_small: "18"
+  font_size_body: "22"
+  font_size_title: "30"
+  font_size_large: "88"
+  icon_size_md: "32"
+  icon_size_lg: "48"
+  # Central glyph list: Google Fonts Latin Core covers äöüÄÖÜ, accents, °, ’, –
+  text_glyphset: GF_Latin_Core
+
+font:
+  - { file: "${font_file_text}", id: font_small, size: "${font_size_small}", bpp: 4, glyphsets: ["${text_glyphset}"] }
+  - { file: "${font_file_text}", id: font_body, size: "${font_size_body}", bpp: 4, glyphsets: ["${text_glyphset}"] }
+  - { file: "${font_file_title}", id: font_title, size: "${font_size_title}", bpp: 4, glyphsets: ["${text_glyphset}"] }
+  # Large size only for the clock: digits and separators keep it small.
+  - { file: "${font_file_title}", id: font_large, size: "${font_size_large}", bpp: 4, glyphs: ["0123456789:.- "] }
+
+lvgl:
+  default_font: font_body
+  style_definitions:
+    - id: page_style
+      bg_color: ${color_bg}
+      bg_opa: COVER
+      text_color: ${color_text}
+      pad_all: ${pad}
+      pad_row: ${gap}
+      pad_column: ${gap}
+    # Plain container inside a page or card; overrides LVGL's default text colour.
+    - id: content
+      text_color: ${color_text}
+    - id: card
+      bg_color: ${color_card}
+      bg_opa: COVER
+      radius: ${radius}
+      border_width: 0
+      shadow_width: 0
+      pad_all: ${pad}
+      text_color: ${color_text}
+    # Text and icons take the colour of their card or page; only muted sets one.
+    - id: text_title
+      text_font: font_title
+    - id: text_value
+      text_font: font_body
+    - id: text_muted
+      text_font: font_small
+      text_color: ${color_muted}
+    - id: text_large
+      text_font: font_large
+    - id: text_icon
+      text_font: icon_md
+    - id: text_icon_lg
+      text_font: icon_lg
+  theme:
+    obj:
+      border_width: 0
+      bg_opa: TRANSP
+      pad_all: 0
+    button:
+      bg_color: ${color_card}
+      radius: ${radius}
+      shadow_width: 0
+      text_color: ${color_text}
+      checked:
+        bg_color: ${color_accent}
+        text_color: ${color_on_accent}
+      pressed:
+        bg_color: ${color_accent}
+        bg_opa: 70%
+    slider:
+      bg_color: ${color_muted}
+      bg_opa: 40%
+      radius: ${radius}
+      indicator:
+        bg_color: ${color_accent}
+      knob:
+        bg_color: ${color_text}

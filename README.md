@@ -1,2 +1,93 @@
 # home-panel
-ESPHome/LVGL firmware for Home Assistant wall panels
+
+ESPHome/LVGL-Firmware für Home-Assistant-Wandpanels. Das Panel zeigt an und meldet, entschieden wird in Home Assistant. Kein eigener C++-Code, nur ESPHome-YAML. Hintergrund und Entscheide: [docs/concept.md](docs/concept.md).
+
+## Aufbau
+
+```
+core/
+  board/jc4880p443-v3.yaml   Guition JC4880P443 V3 (ESP32-P4 + C6)
+  board/sdl-480x800.yaml     Vorschau im Fenster auf dem Rechner
+  theme.yaml                 Tokens + Stile (neutral, Standard)
+  fonts/                     Schriften, Icon-Liste (icons.yaml)
+  interfaces.yaml            Schnittstellen zu HA
+  widgets/                   Bausteine
+themes/sbaerlocher.yaml      alternatives Theme (Rot #9c0001, Space Grotesk)
+extras/                      optional: audio, microphone, camera
+devices/korridor.yaml        Gerätedatei: welche Bausteine wo
+devices/korridor-preview.yaml  dieselbe Gerätedatei mit SDL statt Hardware
+```
+
+Board und Theme wählt die Gerätedatei per Substitution (`board`, `theme`). Die Vorschau überschreibt nur `board`.
+
+## Bausteine
+
+Jeder Baustein ist ein Package, eingebunden per `!include` mit `vars`. Gemeinsame vars: `id` (eindeutig), `page` (id der Seite), optional `width` (Anteil der Zeile, z. B. `48%`). Die Reihenfolge in der Gerätedatei ist die Reihenfolge auf der Seite.
+
+| Baustein | Lovelace | vars |
+|---|---|---|
+| `page` | view | `id`, `title` |
+| `action` | button | `label`, `icon`, `entity` (Skript, Szene), `action` (Standard `homeassistant.turn_on`) |
+| `toggle` | tile mit Schalter | `label`, `icon`, `entity` |
+| `dimmer` | light | `label`, `icon`, `entity`; Tippen schaltet, lang drücken zeigt den Slider |
+| `cover` | tile mit Cover-Features | `label`, `entity` |
+| `media` | media-control | `entity` |
+| `info` | entity | `icon`, `entity`, `attribute`, `style` |
+| `tile` | sensor | `icon`, `entity`, `attribute`, `unit` (`%` als `%%`), `decimals` |
+| `clock` | clock | `format` (strftime), `style` |
+
+Icons stehen als `${mdi_*}` in `core/fonts/icons.yaml`; ein neues Icon dort ergänzen. Texte nutzen den Glyphensatz `GF_Latin_Core` (Umlaute, Akzente, `°`).
+
+## Schnittstellen zu Home Assistant
+
+| Richtung | Entität / Aktion | Zweck |
+|---|---|---|
+| HA → Panel | `light` Hintergrundlicht | Helligkeit, aus (pausiert LVGL) |
+| HA → Panel | `select` Seite | Seite anzeigen |
+| HA → Panel | `select` Theme | `dunkel` / `hell` |
+| HA → Panel | Aktionen `esphome.<name>_wake` / `_sleep` | Bildschirm an / aus |
+| Panel → HA | `event` Bedienung | `touch`, `page` |
+
+Nach dem Einbinden in HA in der ESPHome-Integration «Allow the device to perform Home Assistant actions» aktivieren, sonst bleiben alle Buttons ohne Wirkung und ohne Fehlermeldung.
+
+## Voraussetzungen
+
+- ESPHome 2026.12 oder neuer: `python3 -m venv .venv && .venv/bin/pip install esphome`
+- Für die Vorschau SDL2 mit `sdl2-config` im `PATH` (Debian/Ubuntu: `libsdl2-dev`, macOS: `brew install sdl2`)
+- `cp devices/secrets.example.yaml devices/secrets.yaml` und Werte eintragen. `secrets.yaml` ist gitignored.
+
+## Build
+
+```sh
+esphome config devices/korridor.yaml     # Konfiguration prüfen
+esphome compile devices/korridor.yaml    # Firmware bauen
+```
+
+## SDL-Vorschau
+
+```sh
+esphome run devices/korridor-preview.yaml
+```
+
+Öffnet ein Fenster mit 480×800, Maus statt Touch. Taste `S` speichert einen Screenshot unter `devices/.esphome/snapshots/`. Ohne HA bleiben die Werte leer (`–`). Jede Änderung an Layout, Farben oder Schrift zuerst hier prüfen. Aktueller Stand der Korridor-Seiten, mit Beispielwerten statt HA-Daten: [docs/screenshots/](docs/screenshots/).
+
+## Erster Flash per USB-C
+
+Ersetzt EspControl, einmalig per Kabel.
+
+1. Chip-Revision prüfen: `esptool --chip esp32p4 --port <port> chip-id` muss v3.x zeigen. Bei < v3.0 passt `core/board/jc4880p443-v3.yaml` nicht (`engineering_sample: true` nötig).
+2. `esphome compile devices/korridor.yaml`
+3. Panel per USB-C (Programmier-Port des P4) anschliessen und flashen, entweder `esphome upload devices/korridor.yaml --device <port>` oder die Datei `devices/.esphome/build/korridor-panel/build/firmware.factory.bin` über web.esphome.io.
+4. Erscheint kein Port: ausstecken, **BOOT** gedrückt halten, wieder einstecken, BOOT loslassen.
+5. Im Boot-Log prüfen, dass WLAN über den C6 hochkommt. Bootet das Panel in einer Schleife, ist die ESP-Hosted-Firmware auf dem C6 vermutlich zu alt (esphome/esphome#22896).
+6. In HA das neue Gerät `korridor-panel` übernehmen und Aktionen erlauben (siehe oben).
+
+## Danach per OTA
+
+```sh
+esphome run devices/korridor.yaml --device korridor-panel.local
+```
+
+## Neues Panel
+
+Neue Datei unter `devices/`, `board` und `theme` setzen, Seiten und Bausteine auflisten. Das Grundpaket bleibt unverändert.

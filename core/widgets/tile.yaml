@@ -1,0 +1,41 @@
+# tile: icon, number, unit. Lovelace: sensor card / tile.
+#
+# vars:
+#   id, page        widget id, page it sits on
+#   icon            ${mdi_*} glyph
+#   entity          numeric entity
+#   attribute       optional attribute, e.g. temperature of a weather entity
+#   unit            text after the value
+#   decimals        default 0
+#   width           share of the row, default 48%
+
+defaults:
+  attribute: ""
+  unit: ""
+  decimals: "0"
+  width: 48%
+
+lvgl:
+  pages:
+    - id: !extend ${page}
+      widgets:
+        - obj:
+            id: ${id}
+            styles: card
+            width: ${width}
+            height: SIZE_CONTENT
+            layout: { type: flex, flex_flow: ROW, flex_align_cross: CENTER, pad_column: "${gap}" }
+            widgets:
+              - label: { text: "${icon}", styles: text_icon }
+              - label: { id: "${id}_text", text: "–", styles: text_title }
+
+sensor:
+  - platform: homeassistant
+    id: ${id}_value
+    entity_id: ${entity}
+    attribute: "${attribute}"
+    internal: true
+    on_value:
+      - lvgl.label.update:
+          id: ${id}_text
+          text: { format: "%.${decimals}f${unit}", args: [x] }

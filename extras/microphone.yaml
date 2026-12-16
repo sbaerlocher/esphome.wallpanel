@@ -1,0 +1,15 @@
+# Optional: microphone and HA voice assistant. Needs extras/audio.yaml too
+# (shares its I2S bus and plays the answers). Untested on V3.
+
+microphone:
+  - platform: i2s_audio
+    id: main_microphone
+    i2s_audio_id: i2s_bus
+    i2s_din_pin: GPIO48
+    adc_type: external
+    pdm: false
+    channel: left
+
+voice_assistant:
+  microphone: main_microphone
+  media_player: panel_media_player
