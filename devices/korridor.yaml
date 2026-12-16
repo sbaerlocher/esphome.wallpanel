@@ -1,0 +1,65 @@
+# Korridor: Guition JC4880P443 V3 by the front door.
+# Behaviour (dimming, waking, which page when) lives in HA automations.
+
+substitutions:
+  name: korridor-panel
+  friendly_name: Korridor Panel
+  board: jc4880p443-v3
+  # core/theme (neutral) or themes/<name>
+  theme: core/theme
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.0
+
+packages:
+  board: !include ../core/board/${board}.yaml
+  theme: !include ../${theme}.yaml
+  interfaces: !include ../core/interfaces.yaml
+
+  # Ruhe: dimmed, readable from a distance
+  ruhe: !include { file: ../core/widgets/page.yaml, vars: { id: ruhe } }
+  ruhe_clock: !include { file: ../core/widgets/clock.yaml, vars: { id: ruhe_clock, page: ruhe } }
+  ruhe_bus: !include
+    file: ../core/widgets/info.yaml
+    vars: { id: ruhe_bus, page: ruhe, icon: "${mdi_bus}", entity: sensor.swiss_transport_bern_tiefenau_4a92, style: text_title }
+  ruhe_weather: !include
+    file: ../core/widgets/tile.yaml
+    vars: { id: ruhe_weather, page: ruhe, icon: "${mdi_weather_partly_cloudy}", entity: weather.forecast_home, attribute: temperature, unit: "°" }
+
+  # Start: someone in front of the panel
+  start: !include { file: ../core/widgets/page.yaml, vars: { id: start } }
+  start_clock: !include
+    file: ../core/widgets/clock.yaml
+    vars: { id: start_clock, page: start, style: text_title, width: 48% }
+  start_weather: !include
+    file: ../core/widgets/tile.yaml
+    vars: { id: start_weather, page: start, icon: "${mdi_weather_partly_cloudy}", entity: weather.forecast_home, attribute: temperature, unit: "°" }
+  start_bus: !include
+    file: ../core/widgets/info.yaml
+    vars: { id: start_bus, page: start, icon: "${mdi_bus}", entity: sensor.swiss_transport_bern_tiefenau_4a92 }
+  start_lights_off: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: start_lights_off, page: start, label: Alle Lichter aus, icon: "${mdi_lightbulb_group_off}", action: light.turn_off, entity: light.alle_raume }
+  start_wohnzimmer: !include
+    file: ../core/widgets/dimmer.yaml
+    vars: { id: start_wohnzimmer, page: start, label: Wohnzimmer, icon: "${mdi_sofa}", entity: light.wohnzimmer_wohnzimmer }
+  start_schlafzimmer: !include
+    file: ../core/widgets/dimmer.yaml
+    vars: { id: start_schlafzimmer, page: start, label: Schlafzimmer, icon: "${mdi_bed}", entity: light.schlafzimmer_schlafzimmer }
+
+  # Szenen: one swipe away
+  szenen: !include { file: ../core/widgets/page.yaml, vars: { id: szenen, title: Szenen } }
+  szenen_wz_hell: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: szenen_wz_hell, page: szenen, label: Wohnz. hell, icon: "${mdi_sofa}", entity: scene.wohnzimmer_wohnzimmer_hell, width: 48% }
+  szenen_wz_gedimmt: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: szenen_wz_gedimmt, page: szenen, label: Wohnz. gedimmt, icon: "${mdi_sofa}", entity: scene.wohnzimmer_wohnzimmer_gedimmt, width: 48% }
+  szenen_sz_hell: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: szenen_sz_hell, page: szenen, label: Schlafz. hell, icon: "${mdi_bed}", entity: scene.schlafzimmer_schlafzimmer_hell, width: 48% }
+  szenen_sz_gedimmt: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: szenen_sz_gedimmt, page: szenen, label: Schlafz. gedimmt, icon: "${mdi_bed}", entity: scene.schlafzimmer_schlafzimmer_gedimmt, width: 48% }

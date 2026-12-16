@@ -1,0 +1,9 @@
+# Korridor pages on the desktop: same device file, SDL window instead of the
+# panel. Build with: esphome run devices/korridor-preview.yaml
+
+substitutions:
+  name: korridor-preview
+  board: sdl-480x800
+
+packages:
+  device: !include korridor.yaml
