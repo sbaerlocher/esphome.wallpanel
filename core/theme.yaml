@@ -39,9 +39,10 @@ substitutions:
   text_glyphset: GF_Latin_Core
 
 font:
-  - { file: "fonts/${font_file_text}", id: font_small, size: "${font_size_small}", bpp: 4, glyphsets: ["${text_glyphset}"] }
-  - { file: "fonts/${font_file_text}", id: font_body, size: "${font_size_body}", bpp: 4, glyphsets: ["${text_glyphset}"] }
-  - { file: "fonts/${font_file_title}", id: font_title, size: "${font_size_title}", bpp: 4, glyphsets: ["${text_glyphset}"] }
+  # The glyphset lists characters a font may lack (Inter: U+030B); skip those.
+  - { file: "fonts/${font_file_text}", id: font_small, size: "${font_size_small}", bpp: 4, glyphsets: ["${text_glyphset}"], ignore_missing_glyphs: true }
+  - { file: "fonts/${font_file_text}", id: font_body, size: "${font_size_body}", bpp: 4, glyphsets: ["${text_glyphset}"], ignore_missing_glyphs: true }
+  - { file: "fonts/${font_file_title}", id: font_title, size: "${font_size_title}", bpp: 4, glyphsets: ["${text_glyphset}"], ignore_missing_glyphs: true }
   # Large size only for the clock: digits and separators keep it small.
   - { file: "fonts/${font_file_title}", id: font_large, size: "${font_size_large}", bpp: 4, glyphs: ["0123456789:.- "] }
 
