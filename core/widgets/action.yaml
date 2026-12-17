@@ -1,17 +1,20 @@
-# action: button without state, runs a script or scene in HA.
-# Lovelace: button card with tap_action.
+# action: button without state, runs a script or scene in HA, or switches
+# to another page. Lovelace: button card with tap_action.
 #
 # vars:
 #   id, page        widget id, page it sits on
 #   label, icon     text and ${mdi_*} glyph
 #   entity          script.* or scene.*
 #   action          HA action, default homeassistant.turn_on (scripts and scenes)
+#   target_page     page id: show that page instead of calling HA, works without HA
 #   row, col        grid cell on the page, col default 0
 #   col_span        columns to cover, default 1
 #   x_align, y_align  placement in the cell, default STRETCH
 
 defaults:
   action: homeassistant.turn_on
+  entity: ""
+  target_page: ""
   col: "0"
   col_span: "1"
   x_align: STRETCH
@@ -36,7 +39,15 @@ lvgl:
               - label: { text: "${icon}", styles: text_icon }
               - label: { text: "${label}", styles: text_value, flex_grow: 1, long_mode: WRAP }
             on_click:
-              - homeassistant.action:
-                  action: ${action}
-                  data:
-                    entity_id: ${entity}
+              - if:
+                  condition:
+                    lambda: 'return std::string("${target_page}").empty();'
+                  then:
+                    - homeassistant.action:
+                        action: ${action}
+                        data:
+                          entity_id: ${entity}
+                  # ponytail: both branches compile, so the unused one needs a
+                  # valid page id; it falls back to the widget's own page.
+                  else:
+                    - lvgl.page.show: ${ target_page or page }

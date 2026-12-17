@@ -27,7 +27,7 @@ Jeder Baustein ist ein Package, eingebunden per `!include` mit `vars`. Eine Seit
 | Baustein | Lovelace | vars |
 |---|---|---|
 | `page` | view | `id`, `title`, `rows`, `columns` |
-| `action` | button | `label`, `icon`, `entity` (Skript, Szene), `action` (Standard `homeassistant.turn_on`) |
+| `action` | button | `label`, `icon`, `entity` (Skript, Szene), `action` (Standard `homeassistant.turn_on`); mit `target_page` zeigt der Button stattdessen diese Seite, ohne HA |
 | `toggle` | tile mit Schalter | `label`, `icon`, `entity` |
 | `dimmer` | light | `label`, `icon`, `entity`; Tippen schaltet, lang drücken zeigt den Slider |
 | `cover` | tile mit Cover-Features | `label`, `entity` |
