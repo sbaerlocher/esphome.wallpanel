@@ -1,12 +1,15 @@
-# page: one screen. Widgets attach to it with `page: <id>`, in the order
-# they are listed in the device file. Lovelace: view.
+# page: one screen as a grid. Widgets attach to it with `page: <id>` and
+# pick their cell with `row`/`col`. Lovelace: view.
 #
 # vars:
-#   id      page id, also the option in the HA select "Seite"
-#   title   heading at the top, empty = none
+#   id        page id, also the option in the HA select "Seite"
+#   title     heading in row 0 across both columns, empty = none
+#   rows      list of row heights: CONTENT = height of the content, FR(1) = rest
+#   columns   list of column widths, default two equal columns
 
 defaults:
   title: ""
+  columns: [FR(1), FR(1)]
 
 lvgl:
   pages:
@@ -14,11 +17,10 @@ lvgl:
       styles: page_style
       scrollbar_mode: "OFF"
       layout:
-        type: flex
-        flex_flow: ROW_WRAP
-        flex_align_main: START
-        flex_align_cross: START
-        flex_align_track: START
+        type: GRID
+        grid_rows: ${rows}
+        grid_columns: ${columns}
+        multiple_widgets_per_cell: true
       on_load:
         - select.set: { id: page_select, option: "${id}" }
         - event.trigger: { id: panel_event, event_type: page }
@@ -27,7 +29,10 @@ lvgl:
             id: ${id}_title
             text: "${title}"
             styles: text_title
-            width: 100%
+            grid_cell_row_pos: 0
+            grid_cell_column_pos: 0
+            grid_cell_column_span: 2
+            grid_cell_x_align: STRETCH
             hidden: ${ title == "" }
 
 select:

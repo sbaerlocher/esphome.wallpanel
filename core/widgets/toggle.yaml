@@ -5,10 +5,15 @@
 #   id, page        widget id, page it sits on
 #   label, icon     text and ${mdi_*} glyph
 #   entity          light, switch, fan, input_boolean ...
-#   width           share of the row, default 48%
+#   row, col        grid cell on the page, col default 0
+#   col_span        columns to cover, default 1
+#   x_align, y_align  placement in the cell, default STRETCH
 
 defaults:
-  width: 48%
+  col: "0"
+  col_span: "1"
+  x_align: STRETCH
+  y_align: STRETCH
 
 lvgl:
   pages:
@@ -17,9 +22,14 @@ lvgl:
         - button:
             id: ${id}
             styles: card
-            width: ${width}
+            grid_cell_row_pos: ${row}
+            grid_cell_column_pos: ${col}
+            grid_cell_column_span: ${col_span}
+            grid_cell_x_align: ${x_align}
+            grid_cell_y_align: ${y_align}
+            # Height of the content: a CONTENT row measures it, STRETCH then fills the cell.
             height: SIZE_CONTENT
-            layout: { type: flex, flex_flow: COLUMN, pad_row: "4" }
+            layout: { type: flex, flex_flow: COLUMN, flex_align_main: CENTER, pad_row: "4" }
             widgets:
               - label: { text: "${icon}", styles: text_icon }
               - label: { text: "${label}", styles: text_value }

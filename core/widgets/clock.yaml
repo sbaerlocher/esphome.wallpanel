@@ -5,12 +5,17 @@
 #   id, page        widget id, page it sits on
 #   format          strftime format, default %H:%M
 #   style           text style, default text_large
-#   width           share of the row, default 100%
+#   row, col        grid cell on the page, col default 0
+#   col_span        columns to cover, default 1
+#   x_align, y_align  placement in the cell, default START/CENTER
 
 defaults:
   format: "%H:%M"
   style: text_large
-  width: 100%
+  col: "0"
+  col_span: "1"
+  x_align: START
+  y_align: CENTER
 
 lvgl:
   pages:
@@ -18,9 +23,14 @@ lvgl:
       widgets:
         - label:
             id: ${id}
-            width: ${width}
+            grid_cell_row_pos: ${row}
+            grid_cell_column_pos: ${col}
+            grid_cell_column_span: ${col_span}
+            grid_cell_x_align: ${x_align}
+            grid_cell_y_align: ${y_align}
             text: "--:--"
             styles: ${style}
+            text_align: CENTER
 
 interval:
   - interval: 1s
