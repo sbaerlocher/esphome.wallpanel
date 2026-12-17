@@ -29,7 +29,7 @@ packages:
     vars: { id: ruhe_weather, page: ruhe, row: 2, col_span: 2, icon: "${mdi_weather_partly_cloudy}", entity: weather.forecast_home, attribute: temperature, unit: "°" }
 
   # Start: someone in front of the panel
-  start: !include { file: ../core/widgets/page.yaml, vars: { id: start, rows: [CONTENT, CONTENT, CONTENT, FR(1)] } }
+  start: !include { file: ../core/widgets/page.yaml, vars: { id: start, rows: [CONTENT, CONTENT, CONTENT, FR(1), CONTENT] } }
   start_clock: !include
     file: ../core/widgets/clock.yaml
     vars: { id: start_clock, page: start, row: 0, style: text_title }
@@ -48,9 +48,12 @@ packages:
   start_schlafzimmer: !include
     file: ../core/widgets/dimmer.yaml
     vars: { id: start_schlafzimmer, page: start, row: 3, col: 1, label: Schlafzimmer, icon: "${mdi_bed}", entity: light.schlafzimmer_schlafzimmer }
+  start_to_szenen: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: start_to_szenen, page: start, row: 4, col_span: 2, label: Szenen, icon: "${mdi_palette}", target_page: szenen }
 
-  # Szenen: one swipe away
-  szenen: !include { file: ../core/widgets/page.yaml, vars: { id: szenen, title: Szenen, rows: [CONTENT, FR(1), FR(1)] } }
+  # Szenen: reached from start via the Szenen button
+  szenen: !include { file: ../core/widgets/page.yaml, vars: { id: szenen, title: Szenen, rows: [CONTENT, FR(1), FR(1), CONTENT] } }
   szenen_wz_hell: !include
     file: ../core/widgets/action.yaml
     vars: { id: szenen_wz_hell, page: szenen, row: 1, label: Wohnz. hell, icon: "${mdi_sofa}", entity: scene.wohnzimmer_wohnzimmer_hell }
@@ -63,3 +66,6 @@ packages:
   szenen_sz_gedimmt: !include
     file: ../core/widgets/action.yaml
     vars: { id: szenen_sz_gedimmt, page: szenen, row: 2, col: 1, label: Schlafz. gedimmt, icon: "${mdi_bed}", entity: scene.schlafzimmer_schlafzimmer_gedimmt }
+  szenen_to_start: !include
+    file: ../core/widgets/action.yaml
+    vars: { id: szenen_to_start, page: szenen, row: 3, col_span: 2, label: Zurück, icon: "${mdi_arrow_left}", target_page: start }

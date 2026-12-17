@@ -3,6 +3,7 @@
 # substitution and list it under both icon fonts.
 
 substitutions:
+  mdi_arrow_left: "\U000F004D"
   mdi_bed: "\U000F02E3"
   mdi_bus: "\U000F00E7"
   mdi_chevron_down: "\U000F0140"
@@ -10,6 +11,7 @@ substitutions:
   mdi_lightbulb: "\U000F0335"
   mdi_lightbulb_group_off: "\U000F12CD"
   mdi_molecule_co2: "\U000F07E4"
+  mdi_palette: "\U000F03D8"
   mdi_pause: "\U000F03E4"
   mdi_play: "\U000F040A"
   mdi_power: "\U000F0425"
@@ -27,6 +29,7 @@ font:
     size: ${icon_size_md}
     bpp: 4
     glyphs: &icons
+      - ${mdi_arrow_left}
       - ${mdi_bed}
       - ${mdi_bus}
       - ${mdi_chevron_down}
@@ -34,6 +37,7 @@ font:
       - ${mdi_lightbulb}
       - ${mdi_lightbulb_group_off}
       - ${mdi_molecule_co2}
+      - ${mdi_palette}
       - ${mdi_pause}
       - ${mdi_play}
       - ${mdi_power}
