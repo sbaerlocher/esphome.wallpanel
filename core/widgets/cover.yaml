@@ -4,10 +4,15 @@
 #   id, page        widget id, page it sits on
 #   label           text
 #   entity          cover.*
-#   width           share of the row, default 100%
+#   row, col        grid cell on the page, col default 0
+#   col_span        columns to cover, default 1
+#   x_align, y_align  placement in the cell, default STRETCH
 
 defaults:
-  width: 100%
+  col: "0"
+  col_span: "1"
+  x_align: STRETCH
+  y_align: STRETCH
 
 lvgl:
   pages:
@@ -16,7 +21,12 @@ lvgl:
         - obj:
             id: ${id}
             styles: card
-            width: ${width}
+            grid_cell_row_pos: ${row}
+            grid_cell_column_pos: ${col}
+            grid_cell_column_span: ${col_span}
+            grid_cell_x_align: ${x_align}
+            grid_cell_y_align: ${y_align}
+            # Height of the content: a CONTENT row measures it, STRETCH then fills the cell.
             height: SIZE_CONTENT
             layout: { type: flex, flex_flow: ROW, flex_align_main: SPACE_BETWEEN, flex_align_cross: CENTER }
             widgets:

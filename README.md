@@ -22,11 +22,11 @@ Board und Theme wählt die Gerätedatei per Substitution (`board`, `theme`). Die
 
 ## Bausteine
 
-Jeder Baustein ist ein Package, eingebunden per `!include` mit `vars`. Gemeinsame vars: `id` (eindeutig), `page` (id der Seite), optional `width` (Anteil der Zeile, z. B. `48%`). Die Reihenfolge in der Gerätedatei ist die Reihenfolge auf der Seite.
+Jeder Baustein ist ein Package, eingebunden per `!include` mit `vars`. Eine Seite ist ein Raster: `rows` listet die Zeilenhöhen, `CONTENT` für die Höhe des Inhalts, `FR(1)` für den Rest der Seite; `columns` ist standardmässig zwei gleich breite Spalten. Gemeinsame vars der übrigen Bausteine: `id` (eindeutig), `page` (id der Seite), `row` (Zeile, Pflicht), `col` (Spalte, Standard `0`), `col_span` (Anzahl Spalten, Standard `1`), `x_align`/`y_align` (Lage in der Zelle, Standard `STRETCH`, bei `clock` `START`/`CENTER`).
 
 | Baustein | Lovelace | vars |
 |---|---|---|
-| `page` | view | `id`, `title` |
+| `page` | view | `id`, `title`, `rows`, `columns` |
 | `action` | button | `label`, `icon`, `entity` (Skript, Szene), `action` (Standard `homeassistant.turn_on`) |
 | `toggle` | tile mit Schalter | `label`, `icon`, `entity` |
 | `dimmer` | light | `label`, `icon`, `entity`; Tippen schaltet, lang drücken zeigt den Slider |
