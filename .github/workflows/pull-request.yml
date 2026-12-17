@@ -1,0 +1,73 @@
+name: Pull Request
+
+run-name: |
+  Pull Request by @${{ github.actor }}
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: home-panel-pull-request-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ponytail: single consumer, so the ESPHome check stays inline instead of a
+  # reusable in sbaerlocher/.github; extract once a second ESPHome repo exists.
+  # Only `esphome config`: a full compile for the ESP32-P4 takes minutes and
+  # the SDL preview needs SDL2 on the runner.
+  esphome:
+    name: Validate ESPHome Configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Validate devices/korridor.yaml
+        env:
+          # renovate: datasource=pypi depName=esphome
+          ESPHOME_VERSION: "2026.12.1"
+        run: |
+          pip install "esphome==${ESPHOME_VERSION}"
+          cp devices/secrets.example.yaml devices/secrets.yaml
+          esphome config devices/korridor.yaml > /dev/null
+
+  # Only required check: runs the secret scan and fails when a job in `needs`
+  # failed or was cancelled. The Claude review runs in
+  # `pull-request-review.yml`.
+  all-checks:
+    name: All Checks Passed
+    if: always()
+    needs:
+      - esphome
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Secret scan
+        if: always()
+        uses: sbaerlocher/.github/.github/actions/secret-scan@2026-12-14
+
+      - name: Evaluate needs
+        if: always()
+        uses: sbaerlocher/.github/.github/actions/needs-gate@2026-12-14
+        with:
+          needs: ${{ toJSON(needs) }}
