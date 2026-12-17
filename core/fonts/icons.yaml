@@ -8,6 +8,7 @@ substitutions:
   mdi_bus: "\U000F00E7"
   mdi_chevron_down: "\U000F0140"
   mdi_chevron_up: "\U000F0143"
+  mdi_home_assistant: "\U000F07D0"
   mdi_lightbulb: "\U000F0335"
   mdi_lightbulb_group_off: "\U000F12CD"
   mdi_molecule_co2: "\U000F07E4"
@@ -34,6 +35,7 @@ font:
       - ${mdi_bus}
       - ${mdi_chevron_down}
       - ${mdi_chevron_up}
+      - ${mdi_home_assistant}
       - ${mdi_lightbulb}
       - ${mdi_lightbulb_group_off}
       - ${mdi_molecule_co2}

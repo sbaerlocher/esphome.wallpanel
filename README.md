@@ -11,6 +11,7 @@ core/
   theme.yaml                 Tokens + Stile (neutral, Standard)
   fonts/                     Schriften, Icon-Liste (icons.yaml)
   interfaces.yaml            Schnittstellen zu HA
+  status.yaml                Verbindungs-Screen (WLAN, HA)
   widgets/                   Bausteine
 themes/sbaerlocher.yaml      alternatives Theme (Rot #9c0001, Space Grotesk)
 extras/                      optional: audio, microphone, camera
@@ -18,7 +19,11 @@ devices/korridor.yaml        Gerätedatei: welche Bausteine wo
 devices/korridor-preview.yaml  dieselbe Gerätedatei mit SDL statt Hardware
 ```
 
-Board und Theme wählt die Gerätedatei per Substitution (`board`, `theme`). Die Vorschau überschreibt nur `board`.
+Board und Theme wählt die Gerätedatei per Substitution (`board`, `theme`). Die Vorschau überschreibt `board` und schaltet mit `status_screen: "false"` den Verbindungs-Screen ab.
+
+## Verbindungs-Screen
+
+`core/status.yaml` legt beim Start und bei jedem Verlust von WLAN oder HA-API ein Vollbild über die aktuelle Seite: HA-Icon, Gerätename und Status («WLAN wird verbunden ...», «Kein WLAN», «Home Assistant wird verbunden ...»). Nach dem Start wartet es bis zu 30 s auf das WLAN, bevor es «Kein WLAN» zeigt; bei einem späteren Verlust erscheint «Kein WLAN» sofort. Sobald Home Assistant verbunden ist und Zustände abonniert hat, verschwindet es (ein Log-Viewer allein zählt nicht); darunter liegt die Seite, die HA gewählt hat. Der Screen folgt dem Theme (hell/dunkel). Ist das Hintergrundlicht aus, bleibt er dunkel. Einen Hotspot zur WLAN-Einrichtung gibt es nicht.
 
 ## Bausteine
 
@@ -69,7 +74,7 @@ esphome compile devices/korridor.yaml    # Firmware bauen
 esphome run devices/korridor-preview.yaml
 ```
 
-Öffnet ein Fenster mit 480×800, Maus statt Touch. Taste `S` speichert einen Screenshot unter `devices/.esphome/snapshots/`. Ohne HA bleiben die Werte leer (`–`). Jede Änderung an Layout, Farben oder Schrift zuerst hier prüfen. Aktueller Stand der Korridor-Seiten, mit Beispielwerten statt HA-Daten: [docs/screenshots/](docs/screenshots/).
+Öffnet ein Fenster mit 480×800, Maus statt Touch. Taste `S` speichert einen Screenshot unter `devices/.esphome/snapshots/`. Der Verbindungs-Screen ist hier aus (`status_screen: "false"`); zum Prüfen seines Layouts vorübergehend auf `"true"` setzen, er zeigt dann «Home Assistant wird verbunden ...». Ohne HA bleiben die Werte leer (`–`). Jede Änderung an Layout, Farben oder Schrift zuerst hier prüfen. Aktueller Stand der Korridor-Seiten, mit Beispielwerten statt HA-Daten: [docs/screenshots/](docs/screenshots/).
 
 ## Erster Flash per USB-C
 
@@ -106,4 +111,4 @@ Die `secrets.yaml` des Device Builders braucht `wifi_ssid`, `wifi_password` und 
 
 ## Neues Panel
 
-Neue Datei unter `devices/`, `board` und `theme` setzen, Seiten und Bausteine auflisten. Das Grundpaket bleibt unverändert.
+Neue Datei unter `devices/`, `board` und `theme` setzen, neben `interfaces` auch `status: !include ../core/status.yaml` einbinden, Seiten und Bausteine auflisten. Das Grundpaket bleibt unverändert.

@@ -4,6 +4,8 @@
 substitutions:
   name: korridor-preview
   board: sdl-480x800
+  # No HA on the desktop: the connection screen would cover every page.
+  status_screen: "false"
 
 packages:
   device: !include korridor.yaml

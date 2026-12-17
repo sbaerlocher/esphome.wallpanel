@@ -17,6 +17,7 @@ packages:
   board: !include ../core/board/${board}.yaml
   theme: !include ../${theme}.yaml
   interfaces: !include ../core/interfaces.yaml
+  status: !include ../core/status.yaml
 
   # Ruhe: dimmed, readable from a distance
   ruhe: !include { file: ../core/widgets/page.yaml, vars: { id: ruhe, rows: [FR(1), CONTENT, CONTENT] } }
