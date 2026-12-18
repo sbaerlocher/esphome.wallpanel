@@ -112,3 +112,21 @@ Die `secrets.yaml` des Device Builders braucht `wifi_ssid`, `wifi_password` und 
 ## Neues Panel
 
 Neue Datei unter `devices/`, `board` und `theme` setzen, neben `interfaces` auch `status: !include ../core/status.yaml` einbinden, Seiten und Bausteine auflisten. Das Grundpaket bleibt unverändert.
+
+## Generator (PoC)
+
+Proof of Concept: prüft, ob sich ein Lovelace-Dashboard (YAML) mechanisch in eine Gerätedatei übersetzen lässt. Der Befund ist offen, das Werkzeug ist kein Ersatz für die Gerätedateien von Hand.
+
+```sh
+python3 tools/generate.py <dashboard.yaml> <name> > devices/<name>.yaml
+esphome config devices/<name>.yaml
+```
+
+- Jede View wird eine `page` (id aus `path`, sonst aus `title`), jede Karte ein Baustein nach der Tabelle «Bausteine»; `tile` mit `cover.*` wird `cover`.
+- Seitentitel aus der ersten `heading`-Karte der View, weitere Überschriften werden gemeldet.
+- Platzierung im Raster: Karten mit `grid_options.columns` unter 12 belegen eine Spalte, zwei davon teilen sich eine Zeile; alle anderen belegen beide Spalten. Alle Zeilen sind `CONTENT`.
+- Bekannte Lücken: `style` von `info`, `visibility`, `tap_action` mit `navigate` (`target_page`), `FR(1)`-Zeilen, Karten ausserhalb der Tabelle. Übersprungenes und Fehlendes (z. B. ein Icon, das nicht in `core/fonts/icons.yaml` steht) meldet der Generator auf stderr mit Fundstelle (`views[1].sections[0].cards[3]`).
+- Quelle für den echten Lauf ist das YAML-Dashboard `casa-panel` (`dashboards/panel.yaml` in der Home-Assistant-Konfiguration).
+- Generierte Gerätedateien nicht committen.
+
+Check: `python3 tools/test_generate.py` (braucht PyYAML).

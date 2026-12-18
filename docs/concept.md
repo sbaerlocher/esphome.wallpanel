@@ -226,7 +226,7 @@ Marktrecherche: `2026-12-marktrecherche.md` (liegt nicht im Repo).
 ## Offen
 
 1. Ablage: neues Repo, Start unter sbaerlocher; wächst es, lässt es sich per GitHub-Transfer in eine eigene Org verschieben (alte URLs leiten weiter). Sichtbarkeit offen.
-5. Lovelace-Dashboard als Quelle: entschieden «erst von Hand, Generator später». Bausteine nach Lovelace-Kartentypen benennen, damit ein Build-Generator (`tools/`) später ohne Umbau dazukommt.
+5. Lovelace-Dashboard als Quelle: entschieden «erst von Hand, Generator später». Bausteine nach Lovelace-Kartentypen benennen, damit ein Build-Generator (`tools/`) später ohne Umbau dazukommt. PoC: `tools/generate.py`, siehe README.
 2. Genaue Farbwerte und Schrift des neutralen Themes, in der SDL-Vorschau festlegen.
 3. Board-Konfiguration für den JC4880P443 aus ryanewen oder agillis übernehmen. Ob sie mit der aktuellen ESPHome-Version baut, ist ungeprüft.
 4. Erster Wechsel von EspControl per USB-C (web.esphome.io), danach Updates per OTA.
