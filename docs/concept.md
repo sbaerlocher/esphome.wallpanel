@@ -170,7 +170,7 @@ Drei Ebenen, jede mit eigenem Ort. Bausteine enthalten keine Farbwerte, nur Verw
 ### Ordner
 
 ```
-home-panel/
+esphome.wallpanel/
 ├── core/
 │   ├── board/jc4880p443-v3.yaml
 │   ├── board/sdl-480x800.yaml      Vorschau auf dem Rechner
