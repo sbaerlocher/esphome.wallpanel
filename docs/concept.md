@@ -218,6 +218,7 @@ Das Verhalten (dimmen, wecken, Seite je nach Tageszeit) entsteht als HA-Automati
 - Bus: Das Panel liest das Attribut `departures` von `sensor.swiss_transport_bern_tiefenau_4a92` direkt; keine Anpassung in HA nötig, solange das Parsen im Baustein mit einem kurzen `lambda` klappt.
 
 - SDL-Vorschau von Anfang an: `core/board/sdl-480x800.yaml` ersetzt die Hardware, `devices/korridor-preview.yaml` bindet dieselbe Gerätedatei ein. Layout, Farben und Umlaute werden zuerst im Fenster auf dem Rechner geprüft, danach Build und OTA aufs Panel.
+- Verbindungs-Screen: Vollbild auf dem LVGL-`top_layer` (`core/status.yaml`) statt eigener Seite, damit er nicht im Select «Seite» erscheint und beim Start wie bei späterem Verlust von WLAN oder HA-API dieselbe Logik greift. Ohne WLAN nur Status-Text, kein Hotspot.
 - Design: Standard ist ein neutrales Theme (`core/theme.yaml`, zurückhaltende Grautöne, eine Akzentfarbe). Zusätzlich ein optionales Theme `themes/sbaerlocher.yaml` nach der sbaerlocher-CI (Rot #9c0001, Space Grotesk); Werte aus `projekte/sbaerlocher/ci/`, nicht neu erfinden.
 
 Marktrecherche: `2026-12-marktrecherche.md` (liegt nicht im Repo).

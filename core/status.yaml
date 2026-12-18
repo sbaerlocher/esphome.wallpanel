@@ -1,0 +1,78 @@
+# Connection screen: full-screen overlay on the LVGL top layer, shown at boot
+# and whenever WiFi or the HA API drops. Not a page, so it never shows up in
+# the select "Seite"; the page underneath stays whatever HA picked.
+#
+#   state  condition                         text
+#   0      no network, uptime < 30 s         WLAN wird verbunden ...
+#   1      no network                        Kein WLAN
+#   2      network, no state subscriber      Home Assistant wird verbunden ...
+#   3      connected                         overlay hidden
+#
+# The 30 s grace only applies after boot; a later WiFi loss shows state 1 at
+# once. State 3 needs a client subscribed to states (HA); a log viewer alone
+# does not count.
+# network::is_connected() is always true on the host, so the SDL preview runs
+# this file unchanged; set status_screen: "false" there to keep it out of the way.
+
+substitutions:
+  status_screen: "true"
+
+globals:
+  - id: status_state
+    type: int
+    initial_value: "-1"
+
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: status_overlay
+          width: 100%
+          height: 100%
+          styles: page_style
+          scrollbar_mode: "OFF"
+          hidden: ${ status_screen != "true" }
+          layout:
+            type: FLEX
+            flex_flow: COLUMN
+            flex_align_main: CENTER
+            flex_align_cross: CENTER
+            flex_align_track: CENTER
+          widgets:
+            - label:
+                text: "${mdi_home_assistant}"
+                styles: text_icon_lg
+            - label:
+                text: "${friendly_name}"
+                styles: text_title
+            - label:
+                id: status_text
+                text: "WLAN wird verbunden ..."
+                styles: text_muted
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            # True only when the state changed since the last tick.
+            lambda: |-
+              if (!${ "true" if status_screen == "true" else "false" }) return false;
+              int s = !network::is_connected() ? (millis() < 30000 ? 0 : 1)
+                    : api::global_api_server->is_connected(true) ? 3 : 2;
+              if (s == id(status_state)) return false;
+              id(status_state) = s;
+              return true;
+          then:
+            - if:
+                condition:
+                  lambda: "return id(status_state) == 3;"
+                then:
+                  - lvgl.widget.hide: status_overlay
+                else:
+                  - lvgl.label.update:
+                      id: status_text
+                      text: !lambda |-
+                        static const char *const texts[] = {"WLAN wird verbunden ...", "Kein WLAN", "Home Assistant wird verbunden ..."};
+                        return texts[id(status_state)];
+                  - lvgl.widget.show: status_overlay
