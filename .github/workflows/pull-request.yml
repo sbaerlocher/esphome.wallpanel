@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: home-panel-pull-request-${{ github.ref }}
+  group: esphome-wallpanel-pull-request-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

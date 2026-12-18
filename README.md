@@ -1,4 +1,4 @@
-# home-panel
+# esphome.wallpanel
 
 ESPHome/LVGL-Firmware für Home-Assistant-Wandpanels. Das Panel zeigt an und meldet, entschieden wird in Home Assistant. Kein eigener C++-Code, nur ESPHome-YAML. Hintergrund und Entscheide: [docs/concept.md](docs/concept.md).
 
@@ -97,7 +97,7 @@ substitutions:
 
 packages:
   panel:
-    url: https://github.com/sbaerlocher/home-panel.git
+    url: https://github.com/sbaerlocher/esphome.wallpanel.git
     ref: main
     files: [devices/korridor.yaml]
 ```
