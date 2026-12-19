@@ -6,7 +6,7 @@ import tempfile
 
 import yaml
 
-from generate import icon_ref, card_to_widget, span, generate, slug, load_icons, main
+from generate import icon_ref, card_to_widget, span, generate, slug, load_icons, main, load_dashboard, device_name
 
 
 def test_icon_ref():
@@ -55,6 +55,45 @@ def test_span_and_skips():
     n = len(w)
     assert card_to_widget({"type": "entity", "entity": "sensor.x", "icon": "mdi:bus", "visibility": [{"condition": "state"}]}, "c", w) is not None
     assert len(w) == n + 1 and "visibility" in w[-1]
+
+
+def test_review_fixes():
+    w = []
+    btn = lambda tap, **kw: card_to_widget({"type": "button", "icon": "mdi:sofa", "entity": "light.x", "tap_action": tap, **kw}, "c", w)
+    # legacy `service` key is read, unsupported actions are skipped, plain toggle on a light is skipped
+    assert btn({"action": "call-service", "service": "light.turn_off"})[1]["action"] == "light.turn_off"
+    for tap in ({"action": "navigate"}, {"action": "more-info"}, {"action": "toggle"}):
+        assert btn(tap) is None
+    assert len(w) == 3
+    # target wins over the display entity
+    assert btn({"perform_action": "script.turn_on", "target": {"entity_id": "script.nacht"}})[1]["entity"] == "script.nacht"
+    # `$` is escaped in label and unit
+    assert btn({"perform_action": "a.b"}, name="Preis $strom")[1]["label"] == "Preis $$strom"
+    assert card_to_widget({"type": "sensor", "entity": "sensor.x", "icon": "mdi:bus", "unit": "$"}, "c", w)[1]["unit"] == "$$"
+    # clock visibility is reported
+    n = len(w)
+    card_to_widget({"type": "clock", "visibility": [{"condition": "state"}]}, "c", w)
+    assert len(w) == n + 1
+    # page ids: collisions, reserved keys, empty slug, leading digit; bad views and sections; empty heading
+    out, w = generate({"views": [{"title": "Licht"}, {"title": "Licht"}, {"title": "Theme"}, {"title": "日本"},
+                                 {"title": "2OG"}, "ruhe", {"title": "S", "visible": [1], "sections": [None, {"visibility": [1]}]},
+                                 {"title": "H", "cards": [{"type": "heading"}, {"type": "heading", "heading": "Echt"}]}]},
+                      "demo", set())
+    for pid in ("licht", "licht_2", "theme_2", "view_3", "v2og"):
+        assert f'  {pid}: !include' in out, pid
+    assert 'id: "h", title: "Echt"' in out
+    for text in ("views[5]", "views[6]: visible", "sections[0]", "sections[1]: visibility", "no text"):
+        assert any(text in m for m in w), text
+    # HA tags are ignored and reported instead of failing the load
+    data, tw = load_dashboard("views:\n  - path: a\n    cards: !include cards.yaml\n  - !secret x\n")
+    assert data["views"][0]["cards"] is None and len(tw) == 2 and any("!include" in t for t in tw)
+    # device name
+    assert device_name("flur-panel") == "flur-panel"
+    try:
+        device_name("Flur: Panel")
+        assert False
+    except Exception as e:
+        assert "lowercase" in str(e)
 
 
 DASH = {"views": [
