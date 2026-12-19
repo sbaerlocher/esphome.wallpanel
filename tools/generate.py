@@ -26,7 +26,7 @@ CARD_TO_WIDGET = {
     "sensor": "tile",
     "clock": "clock",
 }
-RESERVED_IDS = {"board", "theme", "interfaces"}  # package keys in HEADER
+RESERVED_IDS = {"board", "theme", "interfaces", "status"}  # package keys in HEADER
 # Lovelace default tap is toggle; for these domains that equals the widget default turn_on.
 ACTIVATE_DOMAINS = {"scene", "script", "button"}
 NEEDS_LABEL = {"action", "toggle", "dimmer", "cover"}
@@ -130,6 +130,7 @@ packages:
   board: !include ../core/board/${{board}}.yaml
   theme: !include ../${{theme}}.yaml
   interfaces: !include ../core/interfaces.yaml
+  status: !include ../core/status.yaml
 """
 VAR_ORDER = ("id", "page", "title", "rows", "row", "col", "col_span",
              "label", "icon", "entity", "attribute", "unit", "action", "style")

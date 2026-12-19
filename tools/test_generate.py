@@ -113,6 +113,7 @@ def test_generate():
     out, w = generate(DASH, "demo", {"mdi_bus", "mdi_sofa"})
     assert "  name: demo\n" in out and "  board: jc4880p443-v3\n" in out and "  theme: core/theme\n" in out
     assert "  min_version: 2026.12.0\n" in out
+    assert "  status: !include ../core/status.yaml\n" in out
     assert '  ruhe: !include { file: ../core/widgets/page.yaml, vars: { id: "ruhe", rows: [CONTENT, CONTENT] } }\n' in out
     assert '  ruhe_1: !include { file: ../core/widgets/clock.yaml, vars: { id: "ruhe_1", page: "ruhe", row: "0", col_span: "2" } }\n' in out
     assert '  ruhe_2: !include { file: ../core/widgets/info.yaml, vars: { id: "ruhe_2", page: "ruhe", row: "1", col_span: "2", icon: "${mdi_bus}", entity: "sensor.tiefenau_abfahrt_panel" } }\n' in out
